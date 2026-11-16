@@ -1,0 +1,17 @@
+{
+  "profile": {
+    "birth_year": 2001,
+    "birth_month": 7,
+    "nationality": "Ethiopia"
+  },
+  "utc_offset_hours": 3,
+  "sources": {
+    "telegram_channels": ["scholarshipscorner"],
+    "rss_feeds": ["https://scholarshipscorner.website/feed/"]
+  },
+  "telegram_pages": 2,
+  "article_domains": ["scholarshipscorner.website"],
+  "read_external_pages": true,
+  "max_article_fetches": 50,
+  "notify_when_nothing_new": false
+}

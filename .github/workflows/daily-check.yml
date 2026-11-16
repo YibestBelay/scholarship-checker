@@ -1,0 +1,41 @@
+name: Daily scholarship check
+
+on:
+  schedule:
+    - cron: "0 5 * * *" # 05:00 UTC = 08:00 in Addis Ababa
+  workflow_dispatch: # adds a "Run workflow" button in the Actions tab
+
+permissions:
+  contents: write # lets the job save state/seen.json and the daily report
+
+concurrency:
+  group: scholarship-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Test the rules
+        run: python -m unittest discover -s tests -t .
+
+      - name: Check for new posts and send the summary
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python checker.py
+
+      - name: Save what was seen
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state reports
+          git diff --cached --quiet || git commit -m "Daily check $(date -u +%F)"
+          git push
